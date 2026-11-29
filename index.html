@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinEdge | Business Finance Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">F</div>
+        <div>
+          <b>FinEdge</b>
+          <small>Business Finance Suite</small>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-link active" data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-link" data-page="capital">◈ <span>Cost of Capital</span></button>
+        <button class="nav-link" data-page="budgeting">▤ <span>Capital Budgeting</span></button>
+        <button class="nav-link" data-page="working">◫ <span>Working Capital</span></button>
+        <button class="nav-link" data-page="sustainability">♧ <span>Sustainability</span></button>
+      </nav>
+
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">FINANCIAL PLANNING & ANALYSIS</p>
+          <h1 id="page-title">Business Dashboard</h1>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-primary" id="download-report">↓ Export PDF Report</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="dashboard">
+        <div class="welcome">
+          <div>
+            <p class="eyebrow light">ALL-PURPOSE BUSINESS MODEL</p>
+            <h2>Make better financial decisions.</h2>
+            <p>Evaluate financing choices, investment projects and day-to-day working capital in one place.</p>
+            <div class="welcome-actions">
+              <button class="btn btn-white" data-go="capital">Calculate cost of capital →</button>
+              <button class="btn btn-ghost" id="load-sample">Load sample business data</button>
+            </div>
+          </div>
+
+          <div class="welcome-orbit">
+            <div class="orbit-ring"></div>
+            <div class="orbit-core">₹</div>
+            <span class="orbit-label label-one">Plan</span>
+            <span class="orbit-label label-two">Measure</span>
+            <span class="orbit-label label-three">Improve</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">AT A GLANCE</p>
+            <h2>Financial overview</h2>
+          </div>
+          <span class="muted" id="last-updated">No calculations yet</span>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card">
+            <div class="metric-icon purple">◈</div>
+            <span>Weighted average cost of capital</span>
+            <strong id="dash-wacc">—</strong>
+            <small>Based on financing mix</small>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-icon blue">▤</div>
+            <span>Project net present value</span>
+            <strong id="dash-npv">—</strong>
+            <small>At selected discount rate</small>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-icon green">◫</div>
+            <span>Net working capital</span>
+            <strong id="dash-nwc">—</strong>
+            <small>Current assets less liabilities</small>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-icon orange">♧</div>
+            <span>Cash conversion cycle</span>
+            <strong id="dash-ccc">—</strong>
+            <small>Days from cash out to cash in</small>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">CAPITAL STRUCTURE</p>
+                <h3>Financing mix</h3>
+              </div>
+              <span class="muted">Illustrative</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="mix-chart"></canvas>
+            </div>
+            <p class="hint">The chart updates after you calculate the Cost of Capital module.</p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">PROJECT APPRAISAL</p>
+                <h3>Cash flow profile</h3>
+              </div>
+              <span class="muted">₹ values</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="cash-chart"></canvas>
+            </div>
+            <p class="hint">Shows the initial outflow and yearly inflows from Capital Budgeting.</p>
+          </article>
+        </div>
+
+        <div class="panel quick-panel">
+          <div>
+            <p class="eyebrow">HOW TO USE FINEDGE</p>
+            <h3>Three steps to a financial decision</h3>
+            <p class="muted">Enter the business inputs, calculate the result, then explain the formula and recommendation during your live demo.</p>
+          </div>
+          <div class="step-list">
+            <div><b>01</b><span>Enter data</span></div>
+            <div><b>02</b><span>Calculate</span></div>
+            <div><b>03</b><span>Review decision</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COST OF CAPITAL -->
+      <section class="page" id="capital">
+        <div class="intro">
+          <p class="eyebrow">MODULE 01</p>
+          <h2>Cost of Capital</h2>
+          <p>Estimate the cost of each source of finance and combine them using their proportion in total capital.</p>
+        </div>
+
+        <div class="module-grid">
+          <article class="panel form-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Capital structure inputs</h3>
+                <p class="muted">Enter amounts and rates in ₹ and %.</p>
+              </div>
+              <button class="text-btn" id="capital-sample">Use sample</button>
+            </div>
+
+            <div class="form-grid">
+              <label>Equity capital amount (₹)
+                <input id="equity-amount" type="number" min="0" value="500000">
+              </label>
+              <label>Current market price per share (₹)
+                <input id="share-price" type="number" min="0.01" value="100">
+              </label>
+              <label>Expected dividend next year (₹)
+                <input id="dividend" type="number" min="0" step="0.01" value="8">
+              </label>
+              <label>Dividend growth rate (%)
+                <input id="growth" type="number" step="0.01" value="4">
+              </label>
+              <label>Preference capital amount (₹)
+                <input id="pref-amount" type="number" min="0" value="200000">
+              </label>
+              <label>Annual preference dividend per share (₹)
+                <input id="pref-dividend" type="number" min="0" step="0.01" value="10">
+              </label>
+              <label>Preference share net issue price (₹)
+                <input id="pref-price" type="number" min="0.01" value="100">
+              </label>
+              <label>Debt capital amount (₹)
+                <input id="debt-amount" type="number" min="0" value="300000">
+              </label>
+              <label>Annual interest per ₹100 debt (₹)
+                <input id="interest" type="number" min="0" step="0.01" value="9">
+              </label>
+              <label>Net proceeds per ₹100 debt (₹)
+                <input id="debt-proceeds" type="number" min="0.01" value="98">
+              </label>
+              <label>Redemption value per ₹100 (₹)
+                <input id="redemption" type="number" min="0" value="100">
+              </label>
+              <label>Years to redemption (0 = irredeemable)
+                <input id="debt-years" type="number" min="0" step="1" value="5">
+              </label>
+              <label class="full">Corporate tax rate (%)
+                <input id="tax-rate" type="number" min="0" max="100" step="0.01" value="25">
+              </label>
+            </div>
+
+            <button class="btn btn-primary full-btn" id="calculate-capital">Calculate WACC</button>
+            <p class="hint">Method note: equity uses Gordon Growth; preference shares use dividend ÷ net issue price. Debt uses a simplified annual cost for irredeemable debt or an approximate redemption yield for redeemable debt. After-tax debt cost assumes interest is tax-deductible.</p>
+          </article>
+
+          <article class="panel results-panel">
+            <p class="eyebrow">CALCULATION RESULTS</p>
+            <h3>Cost of each source</h3>
+            <div id="capital-results" class="result-list empty-state">
+              Calculate to view the cost of equity, preference capital, debt and WACC.
+            </div>
+            <div class="formula-box">
+              <b>WACC formula</b>
+              <p>WACC = (E/V × Ke) + (P/V × Kp) + (D/V × Kd after tax)</p>
+              <small>E, P and D are capital amounts; V is total capital.</small>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- CAPITAL BUDGETING -->
+      <section class="page" id="budgeting">
+        <div class="intro">
+          <p class="eyebrow">MODULE 02</p>
+          <h2>Capital Budgeting</h2>
+          <p>Check whether a long-term investment is financially attractive using cash-flow and accounting measures.</p>
+        </div>
+
+        <div class="module-grid">
+          <article class="panel form-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Project assumptions</h3>
+                <p class="muted">Enter annual cash flows and accounting profits.</p>
+              </div>
+              <button class="text-btn" id="budget-sample">Use sample</button>
+            </div>
+
+            <div class="form-grid">
+              <label>Initial investment (₹)
+                <input id="investment" type="number" min="0.01" value="500000">
+              </label>
+              <label>Discount rate (%)
+                <input id="discount-rate" type="number" min="0" max="100" step="0.01" value="12">
+              </label>
+              <label>Salvage value at project end (₹)
+                <input id="salvage" type="number" min="0" value="50000">
+              </label>
+              <label>Project life (years)
+                <input id="project-life" type="number" min="1" max="10" step="1" value="5">
+              </label>
+            </div>
+
+            <div class="subhead">
+              <h4>Annual cash inflows (₹)</h4>
+              <span class="muted">Year-wise</span>
+            </div>
+            <div id="cashflow-inputs" class="year-inputs"></div>
+
+            <div class="subhead">
+              <h4>Annual accounting profits (₹)</h4>
+              <span class="muted">For ARR only</span>
+            </div>
+            <div id="profit-inputs" class="year-inputs"></div>
+
+            <p class="hint">ARR requires accounting profit, not cash inflow. Enter profit after operating expenses and depreciation. Replace sample profits with figures provided by faculty.</p>
+
+            <button class="btn btn-primary full-btn" id="calculate-budget">Evaluate project</button>
+          </article>
+
+          <article class="panel results-panel">
+            <p class="eyebrow">PROJECT APPRAISAL</p>
+            <h3>Investment decision</h3>
+            <div id="budget-results" class="result-list empty-state">
+              Enter the project details and calculate to see all six appraisal measures.
+            </div>
+            <div class="formula-box">
+              <b>Key formulas</b>
+              <p>NPV = Σ [Cash flowₜ ÷ (1 + r)ᵗ] − Initial investment</p>
+              <p>PI = Present value of future inflows ÷ Initial investment</p>
+              <p>ARR = Average annual accounting profit ÷ Average investment × 100</p>
+              <small>Salvage value is included in the final-year cash flow for NPV, IRR, PI and discounted payback. Average investment = (Initial investment + salvage value) ÷ 2.</small>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- WORKING CAPITAL -->
+      <section class="page" id="working">
+        <div class="intro">
+          <p class="eyebrow">MODULE 03</p>
+          <h2>Working Capital</h2>
+          <p>Measure how quickly inventory and receivables move through the business and how long the business takes to pay suppliers.</p>
+        </div>
+
+        <div class="module-grid">
+          <article class="panel form-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Operating cycle inputs</h3>
+                <p class="muted">Use annual figures and average balances.</p>
+              </div>
+              <button class="text-btn" id="working-sample">Use sample</button>
+            </div>
+
+            <div class="form-grid">
+              <label>Annual raw material consumed (₹)
+                <input id="raw-consumed" type="number" min="0" value="1200000">
+              </label>
+              <label>Average raw material inventory (₹)
+                <input id="raw-stock" type="number" min="0" value="100000">
+              </label>
+              <label>Annual production cost (₹)
+                <input id="production-cost" type="number" min="0" value="1800000">
+              </label>
+              <label>Average work-in-progress (₹)
+                <input id="wip-stock" type="number" min="0" value="150000">
+              </label>
+              <label>Annual cost of goods sold (₹)
+                <input id="cogs" type="number" min="0.01" value="2000000">
+              </label>
+              <label>Average finished goods inventory (₹)
+                <input id="finished-stock" type="number" min="0" value="180000">
+              </label>
+              <label>Annual credit sales (₹)
+                <input id="credit-sales" type="number" min="0.01" value="2600000">
+              </label>
+              <label>Average trade receivables (₹)
+                <input id="debtors" type="number" min="0" value="240000">
+              </label>
+              <label>Annual credit purchases (₹)
+                <input id="credit-purchases" type="number" min="0.01" value="1250000">
+              </label>
+              <label>Average trade payables (₹)
+                <input id="creditors" type="number" min="0" value="150000">
+              </label>
+              <label>Cash and bank balance (₹)
+                <input id="cash" type="number" min="0" value="80000">
+              </label>
+              <label>Other current assets / prepaid (₹)
+                <input id="other-assets" type="number" min="0" value="30000">
+              </label>
+              <label>Other short-term liabilities (₹)
+                <input id="other-liabilities" type="number" min="0" value="50000">
+              </label>
+            </div>
+
+            <button class="btn btn-primary full-btn" id="calculate-working">Calculate working capital</button>
+            <p class="hint">All turnover periods use 365 days. Use average balances for a more accurate result. Confirm the day-count convention with faculty.</p>
+          </article>
+
+          <article class="panel results-panel">
+            <p class="eyebrow">OPERATING EFFICIENCY</p>
+            <h3>Working capital results</h3>
+            <div id="working-results" class="result-list empty-state">
+              Calculate to see inventory days, collection period, payment period and net working capital.
+            </div>
+            <div class="formula-box">
+              <b>Cycle formulas</b>
+              <p>Inventory days = Raw material days + WIP days + Finished goods days</p>
+              <p>Operating cycle = Inventory days + Debtor collection days</p>
+              <p>Cash conversion cycle = Operating cycle − Creditor payment days</p>
+              <p>Net working capital = Current assets − Current liabilities</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SUSTAINABILITY -->
+      <section class="page" id="sustainability">
+        <div class="intro">
+          <p class="eyebrow">RESPONSIBLE BUSINESS</p>
+          <h2>Sustainability & responsible practices</h2>
+          <p>Financial decisions should also consider environmental impact, employees, customers, suppliers and long-term business resilience.</p>
+        </div>
+
+        <div class="sustain-grid">
+          <article class="panel practice">
+            <div class="practice-icon">⚡</div>
+            <h3>Energy efficiency</h3>
+            <p>Use LED lighting, efficient equipment and monitor electricity consumption.</p>
+            <span>Suggested KPI: kWh used per unit produced</span>
+          </article>
+
+          <article class="panel practice">
+            <div class="practice-icon">♻</div>
+            <h3>Waste reduction</h3>
+            <p>Reduce production waste, reuse materials where safe and segregate recyclable waste.</p>
+            <span>Suggested KPI: waste generated per month</span>
+          </article>
+
+          <article class="panel practice">
+            <div class="practice-icon">🤝</div>
+            <h3>Ethical supplier practices</h3>
+            <p>Choose responsible suppliers and make payments on agreed terms to support their cash flow.</p>
+            <span>Suggested KPI: on-time supplier payment rate</span>
+          </article>
+
+          <article class="panel practice">
+            <div class="practice-icon">💧</div>
+            <h3>Water conservation</h3>
+            <p>Repair leaks, reuse process water where suitable and monitor water use.</p>
+            <span>Suggested KPI: litres of water per unit</span>
+          </article>
+
+          <article class="panel practice">
+            <div class="practice-icon">🛡</div>
+            <h3>Employee health & safety</h3>
+            <p>Provide safe equipment, training, fair treatment and a clear process to report hazards.</p>
+            <span>Suggested KPI: safety training and incident rate</span>
+          </article>
+
+          <article class="panel practice">
+            <div class="practice-icon">📦</div>
+            <h3>Responsible packaging</h3>
+            <p>Use recyclable or right-sized packaging and avoid unnecessary single-use materials.</p>
+            <span>Suggested KPI: recyclable packaging percentage</span>
+          </article>
+        </div>
+
+        <article class="panel sustainability-note">
+          <div>
+            <p class="eyebrow">BUSINESS BENEFIT</p>
+            <h3>Responsible practices can support long-term performance.</h3>
+            <p class="muted">They may reduce energy and material costs, improve supplier relationships, strengthen employee safety and build customer trust. Track the suggested KPIs over time rather than claiming benefits without measurement.</p>
+          </div>
+          <div class="impact-mark">ESG</div>
+        </article>
+      </section>
+
+      <footer>
+        FinEdge • FEDP Assignment 2 • Educational decision-support prototype. Verify assumptions and faculty conventions before final submission.
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
