@@ -1,1083 +1,944 @@
 
-const $ = id => document.getElementById(id);
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
-const money = n =>
-  Number.isFinite(n)
-    ? '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 })
-    : '—';
-
-const pct = n =>
-  Number.isFinite(n) ? n.toFixed(2) + '%' : '—';
-
-let mixChart;
-let cashChart;
-
-let latest = {
-  capital: null,
-  budget: null,
-  working: null
-};
-
-function toast(message) {
-  const t = $('toast');
-  t.textContent = message;
-  t.classList.add('show');
-
-  setTimeout(() => {
-    t.classList.remove('show');
-  }, 2600);
+:root {
+  --navy: #15233d;
+  --ink: #18243a;
+  --muted: #748097;
+  --line: #e8edf4;
+  --bg: #f5f7fb;
+  --purple: #6857d9;
+  --blue: #3978dc;
+  --green: #159b75;
+  --orange: #e69b3c;
 }
 
-function val(id) {
-  return Number($(id).value);
+* {
+  box-sizing: border-box;
 }
 
-function set(id, value) {
-  $(id).value = value;
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
 }
 
-function validate(ids, rules = {}) {
-  let valid = true;
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
 
-  ids.forEach(id => {
-    const el = $(id);
-    const value = Number(el.value);
-    const rule = rules[id] || {};
+.sidebar {
+  width: 248px;
+  background: var(--navy);
+  color: white;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
 
-    const invalid =
-      el.value.trim() === '' ||
-      !Number.isFinite(value) ||
-      (rule.min !== undefined && value < rule.min) ||
-      (rule.max !== undefined && value > rule.max);
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 12px 38px;
+}
 
-    el.classList.toggle('invalid', invalid);
+.brand-mark {
+  height: 39px;
+  width: 39px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8d7cff, #5543c7);
+  display: grid;
+  place-items: center;
+  font: 800 22px Manrope;
+}
 
-    if (invalid) valid = false;
-  });
+.brand b {
+  font: 800 18px Manrope;
+  display: block;
+}
 
-  if (!valid) {
-    toast('Please correct the highlighted inputs.');
+.brand small {
+  font-size: 10px;
+  color: #aab5ca;
+  letter-spacing: .4px;
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-link {
+  border: 0;
+  background: transparent;
+  color: #aebbd0;
+  text-align: left;
+  padding: 14px 15px;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+
+.nav-link.active,
+.nav-link:hover {
+  background: #293a5b;
+  color: white;
+}
+
+.nav-link span {
+  font-weight: 600;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  color: #aebbd0;
+  font-size: 11px;
+  padding: 18px 10px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #42d6a2;
+  margin-right: 7px;
+}
+
+.main {
+  padding: 30px 38px 18px;
+  max-width: 1600px;
+  width: calc(100% - 248px);
+  margin: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #8994a8;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.topbar h1 {
+  font: 800 27px Manrope;
+  margin: 0;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.demo-tag {
+  font-size: 11px;
+  color: #6556cb;
+  background: #efedff;
+  border-radius: 20px;
+  padding: 9px 13px;
+  font-weight: 700;
+}
+
+.btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 16px;
+  font: 700 12px 'DM Sans';
+  cursor: pointer;
+  transition: .2s;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--purple);
+  color: white;
+  box-shadow: 0 5px 12px #6857d933;
+}
+
+.btn-white {
+  background: white;
+  color: #5142bd;
+}
+
+.btn-ghost {
+  background: #ffffff20;
+  color: white;
+  border: 1px solid #ffffff55;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.welcome {
+  background: linear-gradient(110deg, #242e5d, #5444a7);
+  border-radius: 18px;
+  padding: 30px 36px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 230px;
+  overflow: hidden;
+}
+
+.welcome h2 {
+  font: 800 27px Manrope;
+  margin: 4px 0 8px;
+}
+
+.welcome p:not(.eyebrow) {
+  color: #d7d8f0;
+  max-width: 560px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.eyebrow.light {
+  color: #bdb5ff;
+}
+
+.welcome-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.welcome-orbit {
+  width: 205px;
+  height: 170px;
+  position: relative;
+  margin-right: 45px;
+}
+
+.orbit-ring {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+  left: 20px;
+  top: 0;
+  box-shadow: 0 0 0 20px #ffffff0b, 0 0 0 40px #ffffff08;
+}
+
+.orbit-core {
+  position: absolute;
+  left: 68px;
+  top: 48px;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: #ffffff20;
+  border: 1px solid #ffffff77;
+  display: grid;
+  place-items: center;
+  font: 800 32px Manrope;
+}
+
+.orbit-label {
+  position: absolute;
+  font-size: 10px;
+  background: #ffffff20;
+  padding: 6px 10px;
+  border-radius: 15px;
+}
+
+.label-one {
+  top: 5px;
+  left: 5px;
+}
+
+.label-two {
+  right: -18px;
+  top: 68px;
+}
+
+.label-three {
+  bottom: 0;
+  left: 52px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin: 28px 0 15px;
+}
+
+.section-head h2,
+.intro h2 {
+  font: 800 21px Manrope;
+  margin: 0;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.metric-card,
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #1a2c4d05;
+}
+
+.metric-card {
+  padding: 17px 18px;
+  min-height: 135px;
+}
+
+.metric-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.purple {
+  background: #efedff;
+  color: #6857d9;
+}
+
+.blue {
+  background: #eaf2ff;
+  color: #3978dc;
+}
+
+.green {
+  background: #e5f7f1;
+  color: #159b75;
+}
+
+.orange {
+  background: #fff3e3;
+  color: #dc9130;
+}
+
+.metric-card span {
+  display: block;
+  color: #6f7a8e;
+  font-size: 11px;
+}
+
+.metric-card strong {
+  display: block;
+  font: 800 22px Manrope;
+  margin: 5px 0;
+}
+
+.metric-card small {
+  color: #a0a9b8;
+  font-size: 10px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 16px;
+}
+
+.panel {
+  padding: 20px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.panel h3 {
+  font: 700 15px Manrope;
+  margin: 0 0 5px;
+}
+
+.chart-wrap {
+  height: 185px;
+  position: relative;
+  margin-top: 12px;
+}
+
+.hint {
+  color: #8b96a8;
+  font-size: 10px;
+  line-height: 1.55;
+  margin: 12px 0 0;
+}
+
+.quick-panel {
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quick-panel h3 {
+  font-size: 16px;
+}
+
+.quick-panel p {
+  max-width: 550px;
+}
+
+.step-list {
+  display: flex;
+  gap: 22px;
+}
+
+.step-list div {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  color: #68748a;
+}
+
+.step-list b {
+  color: #6958d4;
+  font: 800 19px Manrope;
+}
+
+.intro {
+  margin: 4px 0 22px;
+}
+
+.intro h2 {
+  font-size: 25px;
+  margin-bottom: 7px;
+}
+
+.intro > p:last-child {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(310px, .85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.form-panel {
+  padding: 22px;
+}
+
+.form-panel .panel-head {
+  margin-bottom: 18px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.form-grid label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #69758a;
+  display: grid;
+  gap: 6px;
+}
+
+.form-grid input,
+.year-input input {
+  width: 100%;
+  border: 1px solid #e3e8f0;
+  border-radius: 8px;
+  padding: 10px 11px;
+  color: #26344b;
+  font: 600 12px 'DM Sans';
+  outline: none;
+  background: #fbfcfe;
+}
+
+.form-grid input:focus,
+.year-input input:focus {
+  border-color: #8b7de7;
+  box-shadow: 0 0 0 3px #6857d915;
+}
+
+.form-grid input.invalid,
+.year-input input.invalid {
+  border-color: #e15d67;
+  background: #fff8f8;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.full-btn {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.text-btn {
+  border: 0;
+  background: transparent;
+  color: #6555d0;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.results-panel {
+  position: sticky;
+  top: 15px;
+}
+
+.results-panel h3 {
+  font-size: 18px;
+  margin: 0 0 18px;
+}
+
+.result-list {
+  display: grid;
+  gap: 10px;
+}
+
+.empty-state {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #8b96a8;
+  padding: 15px;
+  background: #fafbfe;
+  border-radius: 10px;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 12px;
+  border: 1px solid #edf0f5;
+  border-radius: 9px;
+  font-size: 11px;
+  color: #657188;
+  gap: 12px;
+}
+
+.result-row strong {
+  font: 800 14px Manrope;
+  color: #24334d;
+  text-align: right;
+}
+
+.result-row.highlight {
+  background: #f2f0ff;
+  border-color: #e4e0ff;
+}
+
+.result-row.highlight strong {
+  color: #5d4cc8;
+}
+
+.decision {
+  padding: 13px;
+  border-radius: 10px;
+  background: #eaf8f2;
+  color: #147a5d;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.decision.warn {
+  background: #fff4e5;
+  color: #a86812;
+}
+
+.formula-box {
+  background: #f7f8fc;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 18px;
+}
+
+.formula-box b {
+  font-size: 11px;
+}
+
+.formula-box p {
+  font-size: 11px;
+  color: #58657b;
+  line-height: 1.55;
+  margin: 8px 0;
+}
+
+.formula-box small {
+  font-size: 9px;
+  color: #8994a8;
+  line-height: 1.5;
+}
+
+.subhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0 10px;
+}
+
+.subhead h4 {
+  font: 700 12px Manrope;
+  margin: 0;
+}
+
+.year-inputs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.year-input {
+  display: grid;
+  gap: 5px;
+  font-size: 9px;
+  color: #8b96a8;
+  font-weight: 700;
+}
+
+.year-input input {
+  padding: 9px 7px;
+}
+
+.sustain-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.practice {
+  min-height: 180px;
+}
+
+.practice-icon {
+  width: 40px;
+  height: 40px;
+  background: #f0efff;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  margin-bottom: 13px;
+}
+
+.practice h3 {
+  margin-bottom: 8px;
+}
+
+.practice p {
+  font-size: 11px;
+  color: #768197;
+  line-height: 1.6;
+  min-height: 52px;
+}
+
+.practice span {
+  font-size: 9px;
+  color: #6555d0;
+  font-weight: 700;
+}
+
+.sustainability-note {
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sustainability-note h3 {
+  font-size: 16px;
+}
+
+.sustainability-note p {
+  max-width: 800px;
+  line-height: 1.6;
+}
+
+.impact-mark {
+  height: 75px;
+  width: 75px;
+  border-radius: 50%;
+  background: #e8f7f1;
+  color: #159b75;
+  display: grid;
+  place-items: center;
+  font: 800 20px Manrope;
+  margin-right: 25px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+footer {
+  font-size: 9px;
+  color: #a2aaba;
+  text-align: center;
+  padding: 25px 0 8px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: #172541;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-size: 12px;
+  box-shadow: 0 8px 24px #17254133;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: .25s;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 210px;
   }
 
-  return valid;
+  .main {
+    width: calc(100% - 210px);
+    padding: 25px;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .results-panel {
+    position: static;
+  }
+
+  .sustain-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
-function row(label, value, highlight = false) {
-  return `
-    <div class="result-row ${highlight ? 'highlight' : ''}">
-      <span>${label}</span>
-      <strong>${value}</strong>
-    </div>
-  `;
-}
-
-function decision(message, warning = false) {
-  return `
-    <div class="decision ${warning ? 'warn' : ''}">
-      ${message}
-    </div>
-  `;
-}
-
-/* ==========================================
-   NAVIGATION
-========================================== */
-
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(page => {
-    page.classList.toggle('active', page.id === id);
-  });
-
-  document.querySelectorAll('.nav-link').forEach(button => {
-    button.classList.toggle(
-      'active',
-      button.dataset.page === id
-    );
-  });
-
-  const titles = {
-    dashboard: 'Business Dashboard',
-    capital: 'Cost of Capital',
-    budgeting: 'Capital Budgeting',
-    working: 'Working Capital',
-    sustainability: 'Sustainability & Responsibility'
-  };
-
-  $('page-title').textContent = titles[id];
-}
-
-document.querySelectorAll('.nav-link').forEach(button => {
-  button.addEventListener('click', () => {
-    showPage(button.dataset.page);
-  });
-});
-
-document.querySelectorAll('[data-go]').forEach(button => {
-  button.addEventListener('click', () => {
-    showPage(button.dataset.go);
-  });
-});
-
-
-/* ==========================================
-   1. COST OF CAPITAL
-========================================== */
-
-function calcCapital() {
-  const ids = [
-    'equity-amount',
-    'share-price',
-    'dividend',
-    'growth',
-    'pref-amount',
-    'pref-dividend',
-    'pref-price',
-    'debt-amount',
-    'interest',
-    'debt-proceeds',
-    'redemption',
-    'debt-years',
-    'tax-rate'
-  ];
-
-  const valid = validate(ids, {
-    'equity-amount': { min: 0 },
-    'share-price': { min: 0.01 },
-    'dividend': { min: 0 },
-    'growth': { min: -99.99 },
-    'pref-amount': { min: 0 },
-    'pref-dividend': { min: 0 },
-    'pref-price': { min: 0.01 },
-    'debt-amount': { min: 0 },
-    'interest': { min: 0 },
-    'debt-proceeds': { min: 0.01 },
-    'redemption': { min: 0 },
-    'debt-years': { min: 0 },
-    'tax-rate': { min: 0, max: 100 }
-  });
-
-  if (!valid) return;
-
-  const E = val('equity-amount');
-  const P = val('pref-amount');
-  const D = val('debt-amount');
-
-  const V = E + P + D;
-
-  if (V <= 0) {
-    toast('At least one capital amount must be greater than zero.');
-    return;
+@media (max-width: 720px) {
+  .app-shell {
+    display: block;
   }
 
-  // Cost of equity using Gordon Growth Model
-  const ke =
-    (val('dividend') / val('share-price') * 100) +
-    val('growth');
-
-  if (ke < 0) {
-    toast('Cost of equity is negative. Check the inputs.');
-    return;
+  .sidebar {
+    width: 100%;
+    padding: 14px;
+    display: block;
   }
 
-  // Cost of preference capital
-  const kp =
-    (val('pref-dividend') / val('pref-price')) * 100;
-
-  // Cost of debt
-  const years = val('debt-years');
-  const interest = val('interest');
-  const proceeds = val('debt-proceeds');
-  const redemption = val('redemption');
-
-  let kdBefore;
-
-  if (years === 0) {
-    // Irredeemable debt
-    kdBefore = (interest / proceeds) * 100;
-  } else {
-    // Approximate cost of redeemable debt
-    kdBefore =
-      (
-        interest + (redemption - proceeds) / years
-      ) /
-      ((redemption + proceeds) / 2) * 100;
+  .brand {
+    padding: 0 5px 12px;
   }
 
-  const tax = val('tax-rate');
-
-  const kdAfter =
-    kdBefore * (1 - tax / 100);
-
-  // Weighted Average Cost of Capital
-  const wacc =
-    (E / V * ke) +
-    (P / V * kp) +
-    (D / V * kdAfter);
-
-  latest.capital = {
-    E,
-    P,
-    D,
-    V,
-    ke,
-    kp,
-    kdBefore,
-    kdAfter,
-    wacc,
-    tax,
-    years
-  };
-
-  $('capital-results').className = 'result-list';
-
-  $('capital-results').innerHTML =
-    row('Cost of equity (Ke)', pct(ke)) +
-    row('Cost of preference capital (Kp)', pct(kp)) +
-    row('Debt cost before tax', pct(kdBefore)) +
-    row('Debt cost after tax', pct(kdAfter)) +
-    row('Total capital', money(V)) +
-    row('Weighted average cost of capital', pct(wacc), true) +
-    decision(
-      'WACC is the estimated average return required by the providers of capital.'
-    );
-
-  $('dash-wacc').textContent = pct(wacc);
-  $('last-updated').textContent = 'Updated just now';
-
-  if (mixChart) {
-    mixChart.destroy();
+  .sidebar nav {
+    display: flex;
+    overflow: auto;
   }
 
-  mixChart = new Chart($('mix-chart'), {
-    type: 'doughnut',
-
-    data: {
-      labels: ['Equity', 'Preference', 'Debt'],
-
-      datasets: [{
-        data: [E, P, D],
-
-        backgroundColor: [
-          '#6857d9',
-          '#3978dc',
-          '#18a17a'
-        ],
-
-        borderWidth: 0
-      }]
-    },
-
-    options: {
-      maintainAspectRatio: false,
-
-      plugins: {
-        legend: {
-          position: 'bottom',
-
-          labels: {
-            boxWidth: 10,
-            font: { size: 10 }
-          }
-        }
-      }
-    }
-  });
-
-  updateReportButton();
-}
-
-$('calculate-capital').addEventListener('click', calcCapital);
-
-$('capital-sample').addEventListener('click', () => {
-  const sample = [
-    ['equity-amount', 500000],
-    ['share-price', 100],
-    ['dividend', 8],
-    ['growth', 4],
-    ['pref-amount', 200000],
-    ['pref-dividend', 10],
-    ['pref-price', 100],
-    ['debt-amount', 300000],
-    ['interest', 9],
-    ['debt-proceeds', 98],
-    ['redemption', 100],
-    ['debt-years', 5],
-    ['tax-rate', 25]
-  ];
-
-  sample.forEach(([id, value]) => set(id, value));
-
-  calcCapital();
-});
-
-
-/* ==========================================
-   2. CAPITAL BUDGETING - FIXED FIVE YEARS
-========================================== */
-
-const PROJECT_YEARS = 5;
-
-
-// Net Present Value calculation
-function npv(rate, flows) {
-  return flows.reduce((sum, cashFlow, index) => {
-    return sum + cashFlow / Math.pow(1 + rate, index + 1);
-  }, 0);
-}
-
-
-// IRR using the bisection method
-function irrBisection(flows, investment) {
-  const calculate = rate =>
-    -investment + npv(rate, flows);
-
-  let low = -0.999;
-  let high = 10;
-
-  let fLow = calculate(low);
-  let fHigh = calculate(high);
-
-  if (
-    !Number.isFinite(fLow) ||
-    !Number.isFinite(fHigh) ||
-    fLow * fHigh > 0
-  ) {
-    return NaN;
+  .nav-link {
+    white-space: nowrap;
+    padding: 10px;
   }
 
-  for (let i = 0; i < 250; i++) {
-    const middle = (low + high) / 2;
-    const fMiddle = calculate(middle);
-
-    if (Math.abs(fMiddle) < 0.0000001) {
-      return middle * 100;
-    }
-
-    if (fLow * fMiddle <= 0) {
-      high = middle;
-      fHigh = fMiddle;
-    } else {
-      low = middle;
-      fLow = fMiddle;
-    }
+  .sidebar-foot {
+    display: none;
   }
 
-  return ((low + high) / 2) * 100;
-}
-
-
-// Display year-wise five-year table
-function displayBudgetTable(investment, flows, salvage, rate) {
-  const tbody = $('budget-year-table');
-
-  let cumulativeCashFlow = -investment;
-
-  // Year 0 row
-  let tableHTML = `
-    <tr>
-      <td><strong>Year 0</strong></td>
-      <td>—</td>
-      <td>—</td>
-      <td class="negative">${money(-investment)}</td>
-      <td>1.0000</td>
-      <td class="negative">${money(-investment)}</td>
-      <td class="negative">${money(cumulativeCashFlow)}</td>
-    </tr>
-  `;
-
-  // Year 1 to Year 5 rows
-  for (let i = 0; i < PROJECT_YEARS; i++) {
-    const year = i + 1;
-
-    const cashInflow = flows[i];
-
-    const salvageValue =
-      year === PROJECT_YEARS ? salvage : 0;
-
-    const totalCashFlow =
-      cashInflow + salvageValue;
-
-    const discountFactor =
-      1 / Math.pow(1 + rate / 100, year);
-
-    const presentValue =
-      totalCashFlow * discountFactor;
-
-    cumulativeCashFlow += totalCashFlow;
-
-    tableHTML += `
-      <tr>
-        <td><strong>Year ${year}</strong></td>
-        <td>${money(cashInflow)}</td>
-        <td>${money(salvageValue)}</td>
-        <td>${money(totalCashFlow)}</td>
-        <td>${discountFactor.toFixed(4)}</td>
-        <td>${money(presentValue)}</td>
-        <td>${money(cumulativeCashFlow)}</td>
-      </tr>
-    `;
+  .main {
+    width: 100%;
+    padding: 20px 14px;
   }
 
-  tbody.innerHTML = tableHTML;
-}
-
-
-// Capital Budgeting calculation
-function calcBudget() {
-  const investment = val('investment');
-  const rate = val('discount-rate');
-  const salvage = val('salvage');
-
-  const valid = validate(
-    ['investment', 'discount-rate', 'salvage'],
-    {
-      'investment': { min: 0.01 },
-      'discount-rate': { min: 0, max: 100 },
-      'salvage': { min: 0 }
-    }
-  );
-
-  if (!valid) return;
-
-  const flows = [];
-  const profits = [];
-
-  // Read inputs for all five years
-  for (let i = 1; i <= PROJECT_YEARS; i++) {
-    const cashInput = $('flow-' + i);
-    const profitInput = $('profit-' + i);
-
-    if (
-      !cashInput ||
-      !profitInput ||
-      cashInput.value.trim() === '' ||
-      profitInput.value.trim() === '' ||
-      !Number.isFinite(Number(cashInput.value)) ||
-      !Number.isFinite(Number(profitInput.value)) ||
-      Number(cashInput.value) < 0 ||
-      Number(profitInput.value) < 0
-    ) {
-      toast('Enter valid non-negative cash flows and accounting profits for all five years.');
-      return;
-    }
-
-    flows.push(Number(cashInput.value));
-    profits.push(Number(profitInput.value));
+  .topbar {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
   }
 
-  if (salvage > investment * 10) {
-    toast('Please check the salvage value; it appears unusually high compared with the investment.');
-    return;
+  .top-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 
-  // Add salvage value to Year 5 cash flow
-  const terminalFlows = [...flows];
-
-  terminalFlows[PROJECT_YEARS - 1] += salvage;
-
-
-  // 1. Payback Period
-  let cumulative = 0;
-  let payback = null;
-
-  for (let i = 0; i < PROJECT_YEARS; i++) {
-    if (cumulative + flows[i] >= investment) {
-      if (flows[i] > 0) {
-        payback =
-          i + (investment - cumulative) / flows[i];
-      }
-
-      break;
-    }
-
-    cumulative += flows[i];
+  .welcome {
+    padding: 24px;
+    min-height: 0;
   }
 
-
-  // 2. Discounted Payback Period
-  let discountedCumulative = 0;
-  let discountedPayback = null;
-
-  for (let i = 0; i < PROJECT_YEARS; i++) {
-    const presentValue =
-      terminalFlows[i] / Math.pow(1 + rate / 100, i + 1);
-
-    if (discountedCumulative + presentValue >= investment) {
-      if (presentValue > 0) {
-        discountedPayback =
-          i + (investment - discountedCumulative) / presentValue;
-      }
-
-      break;
-    }
-
-    discountedCumulative += presentValue;
+  .welcome-orbit {
+    display: none;
   }
 
-
-  // 3. Net Present Value
-  const pvInflows =
-    npv(rate / 100, terminalFlows);
-
-  const NPV =
-    pvInflows - investment;
-
-
-  // 4. Profitability Index
-  const PI =
-    pvInflows / investment;
-
-
-  // 5. Internal Rate of Return
-  const IRR =
-    irrBisection(terminalFlows, investment);
-
-
-  // 6. Accounting Rate of Return
-  const averageProfit =
-    profits.reduce((sum, value) => sum + value, 0) / PROJECT_YEARS;
-
-  const averageInvestment =
-    (investment + salvage) / 2;
-
-  const ARR =
-    averageInvestment > 0
-      ? (averageProfit / averageInvestment) * 100
-      : NaN;
-
-
-  // Save calculated results
-  latest.budget = {
-    investment,
-    rate,
-    salvage,
-    life: PROJECT_YEARS,
-    flows,
-    profits,
-    terminalFlows,
-    NPV,
-    PI,
-    IRR,
-    ARR,
-    payback,
-    discountedPayback,
-    pvInflows
-  };
-
-
-  // Project acceptance decision
-  const feasible =
-    NPV > 0 &&
-    PI > 1 &&
-    Number.isFinite(IRR) &&
-    IRR > rate;
-
-
-  // Display results
-  $('budget-results').className = 'result-list';
-
-  $('budget-results').innerHTML =
-    row(
-      'Payback period',
-      payback === null
-        ? 'Not recovered'
-        : payback.toFixed(2) + ' years'
-    ) +
-
-    row('Accounting rate of return (ARR)', pct(ARR)) +
-
-    row(
-      'Discounted payback',
-      discountedPayback === null
-        ? 'Not recovered'
-        : discountedPayback.toFixed(2) + ' years'
-    ) +
-
-    row('Net present value (NPV)', money(NPV), true) +
-
-    row('Internal rate of return (IRR)', pct(IRR)) +
-
-    row('Profitability index (PI)', PI.toFixed(3)) +
-
-    decision(
-      feasible
-        ? 'Project appears financially acceptable based on NPV, PI and IRR.'
-        : 'Project needs review: one or more appraisal indicators do not meet the usual acceptance rule.',
-      !feasible
-    );
-
-
-  // Update five-year table
-  displayBudgetTable(investment, flows, salvage, rate);
-
-
-  // Update dashboard
-  $('dash-npv').textContent = money(NPV);
-
-  $('last-updated').textContent = 'Updated just now';
-
-
-  // Update cash flow chart
-  if (cashChart) {
-    cashChart.destroy();
+  .welcome-actions {
+    flex-wrap: wrap;
   }
 
-  cashChart = new Chart($('cash-chart'), {
-    type: 'bar',
+  .two-col,
+  .sustain-grid {
+    grid-template-columns: 1fr;
+  }
 
-    data: {
-      labels: [
-        'Initial',
-        'Year 1',
-        'Year 2',
-        'Year 3',
-        'Year 4',
-        'Year 5'
-      ],
+  .metric-grid {
+    gap: 8px;
+  }
 
-      datasets: [{
-        label: 'Cash flow',
+  .metric-card {
+    padding: 13px;
+  }
 
-        data: [-investment, ...terminalFlows],
+  .metric-card strong {
+    font-size: 18px;
+  }
 
-        backgroundColor: [
-          '#e69b3c',
-          '#3978dc',
-          '#3978dc',
-          '#3978dc',
-          '#3978dc',
-          '#3978dc'
-        ],
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 
-        borderRadius: 5
-      }]
-    },
+  .full {
+    grid-column: auto;
+  }
 
-    options: {
-      maintainAspectRatio: false,
+  .year-inputs {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
-      plugins: {
-        legend: { display: false }
-      },
+  .quick-panel {
+    display: block;
+  }
 
-      scales: {
-        y: {
-          ticks: { font: { size: 9 } }
-        },
+  .step-list {
+    margin-top: 15px;
+  }
 
-        x: {
-          ticks: { font: { size: 9 } }
-        }
-      }
-    }
-  });
-
-  updateReportButton();
-}
-
-
-// Calculate button
-$('calculate-budget').addEventListener('click', calcBudget);
-
-
-// Five-year sample data
-$('budget-sample').addEventListener('click', () => {
-  set('investment', 500000);
-  set('discount-rate', 12);
-  set('salvage', 50000);
-
-  const cashFlows = [
-    100000,
-    130000,
-    150000,
-    160000,
-    170000
-  ];
-
-  const profits = [
-    20000,
-    35000,
-    50000,
-    60000,
-    70000
-  ];
-
-  cashFlows.forEach((value, index) => {
-    set('flow-' + (index + 1), value);
-  });
-
-  profits.forEach((value, index) => {
-    set('profit-' + (index + 1), value);
-  });
-
-  calcBudget();
-});
-
-
-/* ==========================================
-   3. WORKING CAPITAL
-========================================== */
-
-function calcWorking() {
-  const ids = [
-    'raw-consumed',
-    'raw-stock',
-    'production-cost',
-    'wip-stock',
-    'cogs',
-    'finished-stock',
-    'credit-sales',
-    'debtors',
-    'credit-purchases',
-    'creditors',
-    'cash',
-    'other-assets',
-    'other-liabilities'
-  ];
-
-  const valid = validate(ids, {
-    'raw-consumed': { min: 0 },
-    'raw-stock': { min: 0 },
-    'production-cost': { min: 0 },
-    'wip-stock': { min: 0 },
-    'cogs': { min: 0.01 },
-    'finished-stock': { min: 0 },
-    'credit-sales': { min: 0.01 },
-    'debtors': { min: 0 },
-    'credit-purchases': { min: 0.01 },
-    'creditors': { min: 0 },
-    'cash': { min: 0 },
-    'other-assets': { min: 0 },
-    'other-liabilities': { min: 0 }
-  });
-
-  if (!valid) return;
-
-  const rawDays =
-    val('raw-stock') / Math.max(val('raw-consumed'), 0.000001) * 365;
-
-  const wipDays =
-    val('wip-stock') / Math.max(val('production-cost'), 0.000001) * 365;
-
-  const finishedDays =
-    val('finished-stock') / val('cogs') * 365;
-
-  const inventoryDays =
-    rawDays + wipDays + finishedDays;
-
-  const debtorDays =
-    val('debtors') / val('credit-sales') * 365;
-
-  const creditorDays =
-    val('creditors') / val('credit-purchases') * 365;
-
-  const operatingCycle =
-    inventoryDays + debtorDays;
-
-  const cashConversionCycle =
-    operatingCycle - creditorDays;
-
-  const currentAssets =
-    val('raw-stock') +
-    val('wip-stock') +
-    val('finished-stock') +
-    val('debtors') +
-    val('cash') +
-    val('other-assets');
-
-  const currentLiabilities =
-    val('creditors') +
-    val('other-liabilities');
-
-  const netWorkingCapital =
-    currentAssets - currentLiabilities;
-
-  latest.working = {
-    rawDays,
-    wipDays,
-    finishedDays,
-    inventoryDays,
-    debtorDays,
-    creditorDays,
-    operatingCycle,
-    cashConversionCycle,
-    currentAssets,
-    currentLiabilities,
-    netWorkingCapital
-  };
-
-  $('working-results').className = 'result-list';
-
-  $('working-results').innerHTML =
-    row('Raw material holding period', rawDays.toFixed(2) + ' days') +
-    row('Work-in-progress period', wipDays.toFixed(2) + ' days') +
-    row('Finished goods period', finishedDays.toFixed(2) + ' days') +
-    row('Total inventory days', inventoryDays.toFixed(2) + ' days', true) +
-    row('Debtor collection period', debtorDays.toFixed(2) + ' days') +
-    row('Creditor payment period', creditorDays.toFixed(2) + ' days') +
-    row('Operating cycle', operatingCycle.toFixed(2) + ' days') +
-    row('Cash conversion cycle', cashConversionCycle.toFixed(2) + ' days', true) +
-    row('Total current assets', money(currentAssets)) +
-    row('Total current liabilities', money(currentLiabilities)) +
-    row('Net working capital', money(netWorkingCapital), true) +
-    decision(
-      cashConversionCycle < 0
-        ? 'Negative cash conversion cycle: supplier credit period is longer than the operating cycle. Review supplier terms and liquidity.'
-        : cashConversionCycle > 90
-          ? 'Long cash conversion cycle: consider improving inventory turnover and collections.'
-          : 'Review inventory and collection practices to keep cash moving efficiently.',
-      cashConversionCycle > 90 || netWorkingCapital < 0
-    );
-
-  $('dash-nwc').textContent = money(netWorkingCapital);
-  $('dash-ccc').textContent = cashConversionCycle.toFixed(1) + ' days';
-  $('last-updated').textContent = 'Updated just now';
-
-  updateReportButton();
-}
-
-$('calculate-working').addEventListener('click', calcWorking);
-
-$('working-sample').addEventListener('click', () => {
-  const sample = [
-    ['raw-consumed', 1200000],
-    ['raw-stock', 100000],
-    ['production-cost', 1800000],
-    ['wip-stock', 150000],
-    ['cogs', 2000000],
-    ['finished-stock', 180000],
-    ['credit-sales', 2600000],
-    ['debtors', 240000],
-    ['credit-purchases', 1250000],
-    ['creditors', 150000],
-    ['cash', 80000],
-    ['other-assets', 30000],
-    ['other-liabilities', 50000]
-  ];
-
-  sample.forEach(([id, value]) => set(id, value));
-
-  calcWorking();
-});
-
-
-/* ==========================================
-   LOAD ALL SAMPLE DATA
-========================================== */
-
-function loadSample() {
-  $('capital-sample').click();
-  $('budget-sample').click();
-  $('working-sample').click();
-
-  toast('Sample business data loaded and all modules calculated.');
-
-  showPage('dashboard');
-}
-
-$('load-sample').addEventListener('click', loadSample);
-
-
-/* ==========================================
-   PDF REPORT
-========================================== */
-
-function updateReportButton() {
-  $('download-report').disabled = !(
-    latest.capital ||
-    latest.budget ||
-    latest.working
-  );
+  .demo-tag {
+    display: none;
+  }
 }
 
 
-function exportPDF() {
-  if (!window.jspdf) {
-    toast('PDF library unavailable. Check your internet connection and retry.');
-    return;
-  }
+/* FIVE-YEAR CAPITAL BUDGETING TABLE */
 
-  const { jsPDF } = window.jspdf;
-
-  const doc = new jsPDF();
-
-  const left = 16;
-  let y = 18;
-
-  function line(text) {
-    if (y > 278) {
-      doc.addPage();
-      y = 18;
-    }
-
-    doc.text(String(text), left, y);
-    y += 7;
-  }
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
-
-  line('FinEdge - Business Finance Report');
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-
-  line('FEDP Assignment 2 | Generated: ' + new Date().toLocaleString('en-IN'));
-  line('Educational estimate. Verify input assumptions and faculty conventions.');
-
-
-  // COST OF CAPITAL
-  if (latest.capital) {
-    y += 4;
-
-    doc.setFont('helvetica', 'bold');
-    line('1. COST OF CAPITAL');
-
-    doc.setFont('helvetica', 'normal');
-
-    const c = latest.capital;
-
-    line('Equity cost: ' + pct(c.ke));
-    line('Preference cost: ' + pct(c.kp));
-    line('Debt cost before tax: ' + pct(c.kdBefore));
-    line('Debt cost after tax: ' + pct(c.kdAfter));
-    line('WACC: ' + pct(c.wacc));
-  }
-
-
-  // CAPITAL BUDGETING WITH FIVE-YEAR ANALYSIS
-  if (latest.budget) {
-    y += 4;
-
-    doc.setFont('helvetica', 'bold');
-    line('2. CAPITAL BUDGETING');
-
-    doc.setFont('helvetica', 'normal');
-
-    const b = latest.budget;
-
-    line('Initial investment: ' + money(b.investment));
-    line('Discount rate: ' + pct(b.rate));
-    line('Salvage value: ' + money(b.salvage));
-    line('NPV: ' + money(b.NPV));
-    line('IRR: ' + pct(b.IRR));
-    line('ARR: ' + pct(b.ARR));
-    line('PI: ' + b.PI.toFixed(3));
-
-    line(
-      'Payback: ' +
-      (b.payback === null
-        ? 'Not recovered'
-        : b.payback.toFixed(2) + ' years')
-    );
-
-    line(
-      'Discounted payback: ' +
-      (b.discountedPayback === null
-        ? 'Not recovered'
-        : b.discountedPayback.toFixed(2) + ' years')
-    );
-
-    y += 3;
-
-    doc.setFont('helvetica', 'bold');
-    line('FIVE-YEAR CASH FLOW ANALYSIS');
-
-    doc.setFont('helvetica', 'normal');
-
-    let cumulativeCashFlow = -b.investment;
-
-    line('Year 0 | Initial Investment: ' + money(-b.investment));
-
-    for (let i = 0; i < PROJECT_YEARS; i++) {
-      const year = i + 1;
-
-      const cashInflow = b.flows[i];
-
-      const salvageValue =
-        year === PROJECT_YEARS ? b.salvage : 0;
-
-      const totalCashFlow =
-        cashInflow + salvageValue;
-
-      const discountFactor =
-        1 / Math.pow(1 + b.rate / 100, year);
-
-      const presentValue =
-        totalCashFlow * discountFactor;
-
-      cumulativeCashFlow += totalCashFlow;
-
-      line(
-        'Year ' + year +
-        ' | Inflow: ' + money(cashInflow) +
-        ' | Salvage: ' + money(salvageValue)
-      );
-
-      line(
-        'Total: ' + money(totalCashFlow) +
-        ' | DF: ' + discountFactor.toFixed(4) +
-        ' | PV: ' + money(presentValue)
-      );
-
-      line('Cumulative cash flow: ' + money(cumulativeCashFlow));
-    }
-  }
-
-
-  // WORKING CAPITAL
-  if (latest.working) {
-    y += 4;
-
-    doc.setFont('helvetica', 'bold');
-    line('3. WORKING CAPITAL');
-
-    doc.setFont('helvetica', 'normal');
-
-    const w = latest.working;
-
-    line('Inventory days: ' + w.inventoryDays.toFixed(2));
-    line('Debtor collection days: ' + w.debtorDays.toFixed(2));
-    line('Creditor payment days: ' + w.creditorDays.toFixed(2));
-    line('Operating cycle: ' + w.operatingCycle.toFixed(2) + ' days');
-    line('Cash conversion cycle: ' + w.cashConversionCycle.toFixed(2) + ' days');
-    line('Current assets: ' + money(w.currentAssets));
-    line('Current liabilities: ' + money(w.currentLiabilities));
-    line('Net working capital: ' + money(w.netWorkingCapital));
-  }
-
-
-  // SUSTAINABILITY
-  y += 4;
-
-  doc.setFont('helvetica', 'bold');
-  line('4. SUSTAINABILITY & RESPONSIBLE BUSINESS');
-
-  doc.setFont('helvetica', 'normal');
-
-  [
-    'Energy efficiency: monitor kWh per unit produced.',
-    'Waste reduction: track waste generated and recycled.',
-    'Ethical suppliers: monitor on-time supplier payments.',
-    'Water conservation: monitor litres used per unit.',
-    'Employee safety: track training and incident rate.',
-    'Responsible packaging: track recyclable packaging share.'
-  ].forEach(line);
-
-  line('');
-
-  line(
-    'Limitations: Results depend on the quality of user inputs. ' +
-    'Debt cost is an approximation; IRR assumes a conventional cash-flow pattern.'
-  );
-
-  line('This tool is an educational aid, not professional financial advice.');
-
-  doc.save('FinEdge_Financial_Report.pdf');
-
-  toast('PDF report generated.');
+.year-table-panel {
+  margin-top: 24px;
 }
 
-$('download-report').addEventListener('click', exportPDF);
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
 
-updateReportButton();
+.year-result-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: right;
+}
+
+.year-result-table th,
+.year-result-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e8eaf0;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.year-result-table th {
+  background: #f5f6fb;
+  color: #555b70;
+  font-weight: 600;
+}
+
+.year-result-table th:first-child,
+.year-result-table td:first-child {
+  text-align: left;
+}
+
+.year-result-table tbody tr:hover {
+  background: #f8f9ff;
+}
+
+.year-result-table tbody tr:first-child {
+  background: #fff8ed;
+}
+
+.year-result-table .negative {
+  color: #d9534f;
+  font-weight: 600;
+}
+
+.year-table-panel .panel-head {
+  align-items: center;
+}
+/* PROJECT TEAM SIDEBAR */
+
+.team-section {
+  margin-top: 35px;
+  padding: 18px 14px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+.team-section h3 {
+  color: #ffffff;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.team-member {
+  color: #c5cce0;
+  font-size: 12px;
+  padding: 9px 8px;
+  margin-bottom: 5px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+}
+
+.team-member:hover {
+  background: rgba(255,255,255,0.12);
+  color: #ffffff;
+}
