@@ -915,3 +915,30 @@ footer {
 .year-table-panel .panel-head {
   align-items: center;
 }
+/* PROJECT TEAM SIDEBAR */
+
+.team-section {
+  margin-top: 35px;
+  padding: 18px 14px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+.team-section h3 {
+  color: #ffffff;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.team-member {
+  color: #c5cce0;
+  font-size: 12px;
+  padding: 9px 8px;
+  margin-bottom: 5px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+}
+
+.team-member:hover {
+  background: rgba(255,255,255,0.12);
+  color: #ffffff;
+}
