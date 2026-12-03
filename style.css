@@ -859,3 +859,59 @@ footer {
     display: none;
   }
 }
+
+
+/* FIVE-YEAR CAPITAL BUDGETING TABLE */
+
+.year-table-panel {
+  margin-top: 24px;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+.year-result-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: right;
+}
+
+.year-result-table th,
+.year-result-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e8eaf0;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.year-result-table th {
+  background: #f5f6fb;
+  color: #555b70;
+  font-weight: 600;
+}
+
+.year-result-table th:first-child,
+.year-result-table td:first-child {
+  text-align: left;
+}
+
+.year-result-table tbody tr:hover {
+  background: #f8f9ff;
+}
+
+.year-result-table tbody tr:first-child {
+  background: #fff8ed;
+}
+
+.year-result-table .negative {
+  color: #d9534f;
+  font-weight: 600;
+}
+
+.year-table-panel .panel-head {
+  align-items: center;
+}
