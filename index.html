@@ -224,6 +224,7 @@
         </div>
       </section>
 
+      
       <!-- CAPITAL BUDGETING -->
       <section class="page" id="budgeting">
         <div class="intro">
@@ -237,39 +238,74 @@
             <div class="panel-head">
               <div>
                 <h3>Project assumptions</h3>
-                <p class="muted">Enter annual cash flows and accounting profits.</p>
+                <p class="muted">Fixed project duration: 5 years.</p>
               </div>
               <button class="text-btn" id="budget-sample">Use sample</button>
             </div>
 
             <div class="form-grid">
               <label>Initial investment (₹)
-                <input id="investment" type="number" min="0.01" value="500000">
+                <input id="investment" type="number" min="0.01" step="0.01" value="500000">
               </label>
+
               <label>Discount rate (%)
                 <input id="discount-rate" type="number" min="0" max="100" step="0.01" value="12">
               </label>
-              <label>Salvage value at project end (₹)
-                <input id="salvage" type="number" min="0" value="50000">
-              </label>
-              <label>Project life (years)
-                <input id="project-life" type="number" min="1" max="10" step="1" value="5">
+
+              <label class="full">Salvage value at end of Year 5 (₹)
+                <input id="salvage" type="number" min="0" step="0.01" value="50000">
               </label>
             </div>
 
             <div class="subhead">
               <h4>Annual cash inflows (₹)</h4>
-              <span class="muted">Year-wise</span>
+              <span class="muted">5 years</span>
             </div>
-            <div id="cashflow-inputs" class="year-inputs"></div>
+
+            <div id="cashflow-inputs" class="year-inputs">
+              <label class="year-input">Year 1
+                <input type="number" id="flow-1" min="0" step="0.01" value="100000">
+              </label>
+              <label class="year-input">Year 2
+                <input type="number" id="flow-2" min="0" step="0.01" value="100000">
+              </label>
+              <label class="year-input">Year 3
+                <input type="number" id="flow-3" min="0" step="0.01" value="100000">
+              </label>
+              <label class="year-input">Year 4
+                <input type="number" id="flow-4" min="0" step="0.01" value="100000">
+              </label>
+              <label class="year-input">Year 5
+                <input type="number" id="flow-5" min="0" step="0.01" value="100000">
+              </label>
+            </div>
 
             <div class="subhead">
               <h4>Annual accounting profits (₹)</h4>
               <span class="muted">For ARR only</span>
             </div>
-            <div id="profit-inputs" class="year-inputs"></div>
 
-            <p class="hint">ARR requires accounting profit, not cash inflow. Enter profit after operating expenses and depreciation. Replace sample profits with figures provided by faculty.</p>
+            <div id="profit-inputs" class="year-inputs">
+              <label class="year-input">Year 1
+                <input type="number" id="profit-1" min="0" step="0.01" value="20000">
+              </label>
+              <label class="year-input">Year 2
+                <input type="number" id="profit-2" min="0" step="0.01" value="35000">
+              </label>
+              <label class="year-input">Year 3
+                <input type="number" id="profit-3" min="0" step="0.01" value="50000">
+              </label>
+              <label class="year-input">Year 4
+                <input type="number" id="profit-4" min="0" step="0.01" value="60000">
+              </label>
+              <label class="year-input">Year 5
+                <input type="number" id="profit-5" min="0" step="0.01" value="70000">
+              </label>
+            </div>
+
+            <p class="hint">
+              ARR requires accounting profit, not cash inflow. Enter profit after operating expenses and depreciation. Project duration is fixed at 5 years.
+            </p>
 
             <button class="btn btn-primary full-btn" id="calculate-budget">Evaluate project</button>
           </article>
@@ -277,18 +313,57 @@
           <article class="panel results-panel">
             <p class="eyebrow">PROJECT APPRAISAL</p>
             <h3>Investment decision</h3>
+
             <div id="budget-results" class="result-list empty-state">
               Enter the project details and calculate to see all six appraisal measures.
             </div>
+
             <div class="formula-box">
               <b>Key formulas</b>
               <p>NPV = Σ [Cash flowₜ ÷ (1 + r)ᵗ] − Initial investment</p>
               <p>PI = Present value of future inflows ÷ Initial investment</p>
               <p>ARR = Average annual accounting profit ÷ Average investment × 100</p>
-              <small>Salvage value is included in the final-year cash flow for NPV, IRR, PI and discounted payback. Average investment = (Initial investment + salvage value) ÷ 2.</small>
+              <small>
+                Salvage value is included in Year 5 cash flow for NPV, IRR, PI and discounted payback. Average investment = (Initial investment + salvage value) ÷ 2.
+              </small>
             </div>
           </article>
         </div>
+
+        <!-- FIVE-YEAR RESULTS TABLE -->
+        <article class="panel year-table-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">FIVE-YEAR ANALYSIS</p>
+              <h3>Year-wise cash flow and present value</h3>
+            </div>
+            <span class="muted">All amounts in ₹</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="year-result-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Cash Inflow</th>
+                  <th>Salvage Value</th>
+                  <th>Total Cash Flow</th>
+                  <th>Discount Factor</th>
+                  <th>Present Value</th>
+                  <th>Cumulative Cash Flow</th>
+                </tr>
+              </thead>
+
+              <tbody id="budget-year-table">
+                <tr>
+                  <td colspan="7">
+                    Calculate the project to display the five-year analysis.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
       </section>
 
       <!-- WORKING CAPITAL -->
