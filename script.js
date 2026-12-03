@@ -79,7 +79,9 @@ function decision(message, warning = false) {
   `;
 }
 
-/* NAVIGATION */
+/* ==========================================
+   NAVIGATION
+========================================== */
 
 function showPage(id) {
   document.querySelectorAll('.page').forEach(page => {
@@ -116,7 +118,10 @@ document.querySelectorAll('[data-go]').forEach(button => {
   });
 });
 
-/* 1. COST OF CAPITAL */
+
+/* ==========================================
+   1. COST OF CAPITAL
+========================================== */
 
 function calcCapital() {
   const ids = [
@@ -245,23 +250,30 @@ function calcCapital() {
 
   mixChart = new Chart($('mix-chart'), {
     type: 'doughnut',
+
     data: {
       labels: ['Equity', 'Preference', 'Debt'],
+
       datasets: [{
         data: [E, P, D],
+
         backgroundColor: [
           '#6857d9',
           '#3978dc',
           '#18a17a'
         ],
+
         borderWidth: 0
       }]
     },
+
     options: {
       maintainAspectRatio: false,
+
       plugins: {
         legend: {
           position: 'bottom',
+
           labels: {
             boxWidth: 10,
             font: { size: 10 }
@@ -298,54 +310,21 @@ $('capital-sample').addEventListener('click', () => {
   calcCapital();
 });
 
-/* 2. CAPITAL BUDGETING */
 
-function buildYearInputs() {
-  const life = Math.max(
-    1,
-    Math.min(10, Math.floor(val('project-life') || 5))
-  );
+/* ==========================================
+   2. CAPITAL BUDGETING - FIXED FIVE YEARS
+========================================== */
 
-  ['cashflow-inputs', 'profit-inputs'].forEach((container, index) => {
-    const oldValues = Array.from(
-      $(container).querySelectorAll('input')
-    ).map(input => input.value);
+const PROJECT_YEARS = 5;
 
-    $(container).innerHTML = '';
 
-    for (let i = 1; i <= life; i++) {
-      const wrap = document.createElement('label');
-
-      wrap.className = 'year-input';
-
-      const prefix = index ? 'profit' : 'flow';
-      const defaultValue = index ? 0 : 100000;
-
-      wrap.innerHTML = `
-        Year ${i}
-        <input
-          type="number"
-          min="0"
-          step="0.01"
-          id="${prefix}-${i}"
-          value="${oldValues[i - 1] ?? defaultValue}"
-        >
-      `;
-
-      $(container).appendChild(wrap);
-    }
-  });
-}
-
-$('project-life').addEventListener('change', buildYearInputs);
-
-buildYearInputs();
-
+// Net Present Value calculation
 function npv(rate, flows) {
   return flows.reduce((sum, cashFlow, index) => {
     return sum + cashFlow / Math.pow(1 + rate, index + 1);
   }, 0);
 }
+
 
 // IRR using the bisection method
 function irrBisection(flows, investment) {
@@ -386,19 +365,75 @@ function irrBisection(flows, investment) {
   return ((low + high) / 2) * 100;
 }
 
+
+// Display year-wise five-year table
+function displayBudgetTable(investment, flows, salvage, rate) {
+  const tbody = $('budget-year-table');
+
+  let cumulativeCashFlow = -investment;
+
+  // Year 0 row
+  let tableHTML = `
+    <tr>
+      <td><strong>Year 0</strong></td>
+      <td>—</td>
+      <td>—</td>
+      <td class="negative">${money(-investment)}</td>
+      <td>1.0000</td>
+      <td class="negative">${money(-investment)}</td>
+      <td class="negative">${money(cumulativeCashFlow)}</td>
+    </tr>
+  `;
+
+  // Year 1 to Year 5 rows
+  for (let i = 0; i < PROJECT_YEARS; i++) {
+    const year = i + 1;
+
+    const cashInflow = flows[i];
+
+    const salvageValue =
+      year === PROJECT_YEARS ? salvage : 0;
+
+    const totalCashFlow =
+      cashInflow + salvageValue;
+
+    const discountFactor =
+      1 / Math.pow(1 + rate / 100, year);
+
+    const presentValue =
+      totalCashFlow * discountFactor;
+
+    cumulativeCashFlow += totalCashFlow;
+
+    tableHTML += `
+      <tr>
+        <td><strong>Year ${year}</strong></td>
+        <td>${money(cashInflow)}</td>
+        <td>${money(salvageValue)}</td>
+        <td>${money(totalCashFlow)}</td>
+        <td>${discountFactor.toFixed(4)}</td>
+        <td>${money(presentValue)}</td>
+        <td>${money(cumulativeCashFlow)}</td>
+      </tr>
+    `;
+  }
+
+  tbody.innerHTML = tableHTML;
+}
+
+
+// Capital Budgeting calculation
 function calcBudget() {
-  const life = val('project-life');
   const investment = val('investment');
   const rate = val('discount-rate');
   const salvage = val('salvage');
 
   const valid = validate(
-    ['investment', 'discount-rate', 'salvage', 'project-life'],
+    ['investment', 'discount-rate', 'salvage'],
     {
       'investment': { min: 0.01 },
       'discount-rate': { min: 0, max: 100 },
-      'salvage': { min: 0 },
-      'project-life': { min: 1, max: 10 }
+      'salvage': { min: 0 }
     }
   );
 
@@ -407,19 +442,22 @@ function calcBudget() {
   const flows = [];
   const profits = [];
 
-  for (let i = 1; i <= life; i++) {
-    const cashInput = $(`flow-${i}`);
-    const profitInput = $(`profit-${i}`);
+  // Read inputs for all five years
+  for (let i = 1; i <= PROJECT_YEARS; i++) {
+    const cashInput = $('flow-' + i);
+    const profitInput = $('profit-' + i);
 
     if (
       !cashInput ||
       !profitInput ||
-      cashInput.value === '' ||
-      profitInput.value === '' ||
+      cashInput.value.trim() === '' ||
+      profitInput.value.trim() === '' ||
+      !Number.isFinite(Number(cashInput.value)) ||
+      !Number.isFinite(Number(profitInput.value)) ||
       Number(cashInput.value) < 0 ||
       Number(profitInput.value) < 0
     ) {
-      toast('Enter non-negative cash flows and accounting profits for every year.');
+      toast('Enter valid non-negative cash flows and accounting profits for all five years.');
       return;
     }
 
@@ -432,31 +470,35 @@ function calcBudget() {
     return;
   }
 
-  // Add salvage value to final-year cash flow
+  // Add salvage value to Year 5 cash flow
   const terminalFlows = [...flows];
 
-  terminalFlows[life - 1] += salvage;
+  terminalFlows[PROJECT_YEARS - 1] += salvage;
 
-  // Payback Period
+
+  // 1. Payback Period
   let cumulative = 0;
   let payback = null;
 
-  for (let i = 0; i < life; i++) {
+  for (let i = 0; i < PROJECT_YEARS; i++) {
     if (cumulative + flows[i] >= investment) {
       if (flows[i] > 0) {
-        payback = i + (investment - cumulative) / flows[i];
+        payback =
+          i + (investment - cumulative) / flows[i];
       }
+
       break;
     }
 
     cumulative += flows[i];
   }
 
-  // Discounted Payback Period
+
+  // 2. Discounted Payback Period
   let discountedCumulative = 0;
   let discountedPayback = null;
 
-  for (let i = 0; i < life; i++) {
+  for (let i = 0; i < PROJECT_YEARS; i++) {
     const presentValue =
       terminalFlows[i] / Math.pow(1 + rate / 100, i + 1);
 
@@ -465,37 +507,51 @@ function calcBudget() {
         discountedPayback =
           i + (investment - discountedCumulative) / presentValue;
       }
+
       break;
     }
 
     discountedCumulative += presentValue;
   }
 
-  // NPV
-  const pvInflows = npv(rate / 100, terminalFlows);
-  const NPV = pvInflows - investment;
 
-  // Profitability Index
-  const PI = pvInflows / investment;
+  // 3. Net Present Value
+  const pvInflows =
+    npv(rate / 100, terminalFlows);
 
-  // IRR
-  const IRR = irrBisection(terminalFlows, investment);
+  const NPV =
+    pvInflows - investment;
 
-  // ARR
+
+  // 4. Profitability Index
+  const PI =
+    pvInflows / investment;
+
+
+  // 5. Internal Rate of Return
+  const IRR =
+    irrBisection(terminalFlows, investment);
+
+
+  // 6. Accounting Rate of Return
   const averageProfit =
-    profits.reduce((sum, value) => sum + value, 0) / life;
+    profits.reduce((sum, value) => sum + value, 0) / PROJECT_YEARS;
 
   const averageInvestment =
     (investment + salvage) / 2;
 
   const ARR =
-    averageProfit / averageInvestment * 100;
+    averageInvestment > 0
+      ? (averageProfit / averageInvestment) * 100
+      : NaN;
 
+
+  // Save calculated results
   latest.budget = {
     investment,
     rate,
     salvage,
-    life,
+    life: PROJECT_YEARS,
     flows,
     profits,
     terminalFlows,
@@ -508,29 +564,41 @@ function calcBudget() {
     pvInflows
   };
 
+
+  // Project acceptance decision
   const feasible =
     NPV > 0 &&
     PI > 1 &&
     Number.isFinite(IRR) &&
     IRR > rate;
 
+
+  // Display results
   $('budget-results').className = 'result-list';
 
   $('budget-results').innerHTML =
     row(
       'Payback period',
-      payback === null ? 'Not recovered' : payback.toFixed(2) + ' years'
+      payback === null
+        ? 'Not recovered'
+        : payback.toFixed(2) + ' years'
     ) +
+
     row('Accounting rate of return (ARR)', pct(ARR)) +
+
     row(
       'Discounted payback',
       discountedPayback === null
         ? 'Not recovered'
         : discountedPayback.toFixed(2) + ' years'
     ) +
+
     row('Net present value (NPV)', money(NPV), true) +
+
     row('Internal rate of return (IRR)', pct(IRR)) +
+
     row('Profitability index (PI)', PI.toFixed(3)) +
+
     decision(
       feasible
         ? 'Project appears financially acceptable based on NPV, PI and IRR.'
@@ -538,39 +606,65 @@ function calcBudget() {
       !feasible
     );
 
+
+  // Update five-year table
+  displayBudgetTable(investment, flows, salvage, rate);
+
+
+  // Update dashboard
   $('dash-npv').textContent = money(NPV);
+
   $('last-updated').textContent = 'Updated just now';
 
+
+  // Update cash flow chart
   if (cashChart) {
     cashChart.destroy();
   }
 
   cashChart = new Chart($('cash-chart'), {
     type: 'bar',
+
     data: {
       labels: [
         'Initial',
-        ...terminalFlows.map((_, i) => 'Year ' + (i + 1))
+        'Year 1',
+        'Year 2',
+        'Year 3',
+        'Year 4',
+        'Year 5'
       ],
+
       datasets: [{
         label: 'Cash flow',
+
         data: [-investment, ...terminalFlows],
+
         backgroundColor: [
           '#e69b3c',
-          ...terminalFlows.map(() => '#3978dc')
+          '#3978dc',
+          '#3978dc',
+          '#3978dc',
+          '#3978dc',
+          '#3978dc'
         ],
+
         borderRadius: 5
       }]
     },
+
     options: {
       maintainAspectRatio: false,
+
       plugins: {
         legend: { display: false }
       },
+
       scales: {
         y: {
           ticks: { font: { size: 9 } }
         },
+
         x: {
           ticks: { font: { size: 9 } }
         }
@@ -581,30 +675,48 @@ function calcBudget() {
   updateReportButton();
 }
 
+
+// Calculate button
 $('calculate-budget').addEventListener('click', calcBudget);
 
+
+// Five-year sample data
 $('budget-sample').addEventListener('click', () => {
   set('investment', 500000);
   set('discount-rate', 12);
   set('salvage', 50000);
-  set('project-life', 5);
 
-  buildYearInputs();
+  const cashFlows = [
+    100000,
+    130000,
+    150000,
+    160000,
+    170000
+  ];
 
-  [100000, 130000, 150000, 160000, 170000]
-    .forEach((value, index) => {
-      set('flow-' + (index + 1), value);
-    });
+  const profits = [
+    20000,
+    35000,
+    50000,
+    60000,
+    70000
+  ];
 
-  [20000, 35000, 50000, 60000, 70000]
-    .forEach((value, index) => {
-      set('profit-' + (index + 1), value);
-    });
+  cashFlows.forEach((value, index) => {
+    set('flow-' + (index + 1), value);
+  });
+
+  profits.forEach((value, index) => {
+    set('profit-' + (index + 1), value);
+  });
 
   calcBudget();
 });
 
-/* 3. WORKING CAPITAL */
+
+/* ==========================================
+   3. WORKING CAPITAL
+========================================== */
 
 function calcWorking() {
   const ids = [
@@ -748,7 +860,10 @@ $('working-sample').addEventListener('click', () => {
   calcWorking();
 });
 
-/* LOAD ALL SAMPLE DATA */
+
+/* ==========================================
+   LOAD ALL SAMPLE DATA
+========================================== */
 
 function loadSample() {
   $('capital-sample').click();
@@ -762,7 +877,10 @@ function loadSample() {
 
 $('load-sample').addEventListener('click', loadSample);
 
-/* PDF REPORT */
+
+/* ==========================================
+   PDF REPORT
+========================================== */
 
 function updateReportButton() {
   $('download-report').disabled = !(
@@ -771,6 +889,7 @@ function updateReportButton() {
     latest.working
   );
 }
+
 
 function exportPDF() {
   if (!window.jspdf) {
@@ -806,7 +925,8 @@ function exportPDF() {
   line('FEDP Assignment 2 | Generated: ' + new Date().toLocaleString('en-IN'));
   line('Educational estimate. Verify input assumptions and faculty conventions.');
 
-  // Cost of Capital
+
+  // COST OF CAPITAL
   if (latest.capital) {
     y += 4;
 
@@ -824,7 +944,8 @@ function exportPDF() {
     line('WACC: ' + pct(c.wacc));
   }
 
-  // Capital Budgeting
+
+  // CAPITAL BUDGETING WITH FIVE-YEAR ANALYSIS
   if (latest.budget) {
     y += 4;
 
@@ -836,6 +957,8 @@ function exportPDF() {
     const b = latest.budget;
 
     line('Initial investment: ' + money(b.investment));
+    line('Discount rate: ' + pct(b.rate));
+    line('Salvage value: ' + money(b.salvage));
     line('NPV: ' + money(b.NPV));
     line('IRR: ' + pct(b.IRR));
     line('ARR: ' + pct(b.ARR));
@@ -843,22 +966,66 @@ function exportPDF() {
 
     line(
       'Payback: ' +
-      (b.payback === null ? 'Not recovered' : b.payback.toFixed(2) + ' years')
+      (b.payback === null
+        ? 'Not recovered'
+        : b.payback.toFixed(2) + ' years')
     );
 
     line(
       'Discounted payback: ' +
-      (
-        b.discountedPayback === null
-          ? 'Not recovered'
-          : b.discountedPayback.toFixed(2) + ' years'
-      )
+      (b.discountedPayback === null
+        ? 'Not recovered'
+        : b.discountedPayback.toFixed(2) + ' years')
     );
 
-    line('Salvage value included in final-year discounted cash flow.');
+    y += 3;
+
+    doc.setFont('helvetica', 'bold');
+    line('FIVE-YEAR CASH FLOW ANALYSIS');
+
+    doc.setFont('helvetica', 'normal');
+
+    let cumulativeCashFlow = -b.investment;
+
+    line('Year 0 | Initial Investment: ' + money(-b.investment));
+
+    for (let i = 0; i < PROJECT_YEARS; i++) {
+      const year = i + 1;
+
+      const cashInflow = b.flows[i];
+
+      const salvageValue =
+        year === PROJECT_YEARS ? b.salvage : 0;
+
+      const totalCashFlow =
+        cashInflow + salvageValue;
+
+      const discountFactor =
+        1 / Math.pow(1 + b.rate / 100, year);
+
+      const presentValue =
+        totalCashFlow * discountFactor;
+
+      cumulativeCashFlow += totalCashFlow;
+
+      line(
+        'Year ' + year +
+        ' | Inflow: ' + money(cashInflow) +
+        ' | Salvage: ' + money(salvageValue)
+      );
+
+      line(
+        'Total: ' + money(totalCashFlow) +
+        ' | DF: ' + discountFactor.toFixed(4) +
+        ' | PV: ' + money(presentValue)
+      );
+
+      line('Cumulative cash flow: ' + money(cumulativeCashFlow));
+    }
   }
 
-  // Working Capital
+
+  // WORKING CAPITAL
   if (latest.working) {
     y += 4;
 
@@ -879,7 +1046,8 @@ function exportPDF() {
     line('Net working capital: ' + money(w.netWorkingCapital));
   }
 
-  // Sustainability
+
+  // SUSTAINABILITY
   y += 4;
 
   doc.setFont('helvetica', 'bold');
@@ -897,10 +1065,12 @@ function exportPDF() {
   ].forEach(line);
 
   line('');
+
   line(
     'Limitations: Results depend on the quality of user inputs. ' +
     'Debt cost is an approximation; IRR assumes a conventional cash-flow pattern.'
   );
+
   line('This tool is an educational aid, not professional financial advice.');
 
   doc.save('FinEdge_Financial_Report.pdf');
